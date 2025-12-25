@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎄 Merry Christmas</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    width: 100vw;
+    height: 100vh;
+    background: radial-gradient(circle at top, #0b2a3c, #000);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC",
+                 "Helvetica Neue", Arial, sans-serif;
+    color: #fff;
+}
+
+/* 雪花画布 */
+canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1;
+}
+
+/* 主容器 */
+.container {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transform: scale(0.92);
+}
+
+/* 星星 */
+.star {
+    font-size: clamp(28px, 6vw, 44px);
+    margin-bottom: -8px;
+    animation: blink 1.5s infinite alternate;
+}
+
+/* 圣诞树 */
+.tree {
+    width: min(260px, 80vw);
+}
+
+.layer {
+    position: relative;
+    left: 50%;
+    transform: translateX(-50%);
+    border-left: 50% solid transparent;
+    border-right: 50% solid transparent;
+    border-bottom: 90px solid #1abc9c;
+    animation: glow 2.5s infinite alternate;
+}
+
+.layer:nth-child(2) {
+    margin-top: -35px;
+    border-bottom-color: #16a085;
+}
+.layer:nth-child(3) {
+    margin-top: -35px;
+    border-bottom-color: #0e6655;
+}
+
+/* 文案 */
+.text {
+    margin-top: 22px;
+    text-align: center;
+    font-size: clamp(16px, 4.5vw, 22px);
+    line-height: 1.7;
+    animation: fade 2.5s infinite alternate;
+}
+
+/* 署名 */
+.signature {
+    margin-top: 18px;
+    font-size: 14px;
+    opacity: 0;
+    animation: signIn 3s ease forwards;
+    animation-delay: 3s;
+}
+
+/* 爱心 */
+.heart {
+    position: fixed;
+    color: #ff6b81;
+    font-size: 20px;
+    animation: floatUp 2s ease forwards;
+    pointer-events: none;
+    z-index: 3;
+}
+
+/* 动画 */
+@keyframes blink {
+    from { opacity: 1; }
+    to { opacity: 0.4; }
+}
+@keyframes glow {
+    from { filter: brightness(1); }
+    to { filter: brightness(1.3); }
+}
+@keyframes fade {
+    from { opacity: 0.6; }
+    to { opacity: 1; }
+}
+@keyframes signIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 0.8; transform: translateY(0); }
+}
+@keyframes floatUp {
+    from {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+    }
+    to {
+        transform: translateY(-120px) scale(1.6);
+        opacity: 0;
+    }
+}
+
+/* 小屏优化 */
+@media (max-height: 600px) {
+    .container {
+        transform: scale(0.82);
+    }
+}
+</style>
+</head>
+
+<body>
+<canvas id="snow"></canvas>
+
+<div class="container">
+    <div class="star">⭐</div>
+
+    <div class="tree">
+        <div class="layer"></div>
+        <div class="layer"></div>
+        <div class="layer"></div>
+    </div>
+
+    <div class="text">
+        🎄 Merry Christmas<br>
+        给世界上最可爱的你
+    </div>
+
+    <div class="signature">
+        —— 永远支持你的我
+    </div>
+</div>
+
+<script>
+/* 下雪动画 */
+const canvas = document.getElementById("snow");
+const ctx = canvas.getContext("2d");
+
+let w, h;
+function resize() {
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+}
+window.addEventListener("resize", resize);
+resize();
+
+const snowflakes = Array.from({ length: 100 }, () => ({
+    x: Math.random() * w,
+    y: Math.random() * h,
+    r: Math.random() * 3 + 1,
+    d: Math.random() * 1 + 0.5
+}));
+
+function snow() {
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = "rgba(255,255,255,0.85)";
+    ctx.beginPath();
+    snowflakes.forEach(f => {
+        ctx.moveTo(f.x, f.y);
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+    });
+    ctx.fill();
+
+    snowflakes.forEach(f => {
+        f.y += f.d;
+        if (f.y > h) {
+            f.y = -5;
+            f.x = Math.random() * w;
+        }
+    });
+    requestAnimationFrame(snow);
+}
+snow();
+
+/* 点击飘爱心 */
+document.addEventListener("click", e => {
+    const heart = document.createElement("div");
+    heart.className = "heart";
+    heart.innerText = ❤️";
+    heart.style.left = e.clientX - 10 + "px";
+    heart.style.top = e.clientY - 10 + "px";
+    document.body.appendChild(heart);
+    setTimeout(() => heart.remove(), 2000);
+});
+</script>
+
+</body>
+</html>
